@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Marks Calculator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f2f5fb;color:#20283a;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px}
+.card{background:white;width:100%;max-width:440px;padding:26px;border-radius:18px;box-shadow:0 10px 35px #26365318}
+h1{font-size:25px;margin:0 0 8px}p{color:#687386;margin:0 0 22px;line-height:1.5}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input{width:100%;padding:12px;border:1px solid #d5dce8;border-radius:9px;font-size:16px}
+button{width:100%;margin-top:22px;padding:13px;border:0;border-radius:9px;background:#315ee8;color:white;font-size:16px;font-weight:700;cursor:pointer}
+button:hover{background:#244bc2}
+#result{display:none;margin-top:20px;padding:17px;background:#f1f5ff;border-radius:12px;line-height:1.8}
+#result strong{color:#244bc2}.hint{font-size:12px;color:#7b8494;margin-top:14px}
+</style>
+</head>
+<body>
+<main class="card">
+<h1>Student Marks Calculator</h1>
+<p>Enter marks for five subjects to calculate total, percentage and grade.</p>
+<form id="marksForm">
+<div id="fields"></div>
+<button type="submit">Calculate Result</button>
+</form>
+<section id="result" aria-live="polite"></section>
+<div class="hint">Enter marks from 0 to 100 for each subject.</div>
+</main>
+<script>
+const subjects=["English","Mathematics","Science","Computer Science","Social Studies"];
+const fields=document.getElementById("fields");
+subjects.forEach((subject,i)=>{
+  const label=document.createElement("label");
+  label.htmlFor="subject"+i; label.textContent=subject+" (out of 100)";
+  const input=document.createElement("input");
+  input.type="number"; input.id="subject"+i; input.min="0"; input.max="100";
+  input.required=true; input.placeholder="Enter marks";
+  fields.append(label,input);
+});
+document.getElementById("marksForm").addEventListener("submit",function(event){
+  event.preventDefault();
+  const marks=subjects.map((_,i)=>Number(document.getElementById("subject"+i).value));
+  if(marks.some(mark=>!Number.isFinite(mark)||mark<0||mark>100)){
+    alert("Please enter marks between 0 and 100 for every subject."); return;
+  }
+  const total=marks.reduce((sum,mark)=>sum+mark,0);
+  const percentage=total/5;
+  const passed=marks.every(mark=>mark>=35);
+  let grade="F";
+  if(passed){
+    if(percentage>=90) grade="A+";
+    else if(percentage>=80) grade="A";
+    else if(percentage>=70) grade="B";
+    else if(percentage>=60) grade="C";
+    else if(percentage>=50) grade="D";
+    else grade="E";
+  }
+  const result=document.getElementById("result");
+  result.style.display="block";
+  result.innerHTML=`<strong>Total:</strong> ${total} / 500<br>
+  <strong>Percentage:</strong> ${percentage.toFixed(2)}%<br>
+  <strong>Grade:</strong> ${grade}<br>
+  <strong>Result:</strong> ${passed?"PASS":"FAIL"}<br>
+  <strong>Subjects passed:</strong> ${marks.filter(mark=>mark>=35).length} / 5`;
+});
+</script>
+</body>
+</html>
